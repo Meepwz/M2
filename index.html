@@ -194,6 +194,9 @@ body{
 }
 /* narrow phones */
 @media (max-width:380px){.lt{font-size:20px}.q{font-size:22px}.opt{font-size:19px}}
+.sqq{font-size:calc(var(--fs,21px) + 1px)!important;line-height:1.4;margin:0}
+.sqo{display:flex;flex-direction:column;gap:8px;padding:2px 2px 8px}
+.sqo .opt{flex:none;flex-direction:row;justify-content:flex-start;text-align:left;min-height:48px;font-size:var(--fs,21px);line-height:1.35;padding:calc(var(--fs,21px)*.35) 14px}
 </style>
 </head>
 <body>
@@ -356,7 +359,7 @@ function bWt(c){var w=c.w,sh=S.wsh;
   (sh?'<div class="zh sm" style="margin-top:8px">'+w.z+'</div><p class="sub">เทียบกับคำที่เขียน แล้วเลือกผล (ผู้ปกครองช่วยตรวจได้)</p><div style="display:flex;gap:10px"><button class="btn ok" style="flex:1" data-a="wok">✅ เขียนถูก</button><button class="btn no" style="flex:1" data-a="wno">❌ ยังไม่ถูก</button></div>':
   '<div style="margin-top:10px"><button class="snd sm" data-a="clr" aria-label="ล้างกระดาน">🧹</button></div><button class="btn" style="margin-top:12px" data-a="wshow"'+(S.pad.length?'':' disabled')+'>เขียนเสร็จแล้ว ตรวจคำตอบ</button>')+'</div>'}
 function bs(l){return l.sq.map(function(x){var o=[{id:'a',t:x[2]}].concat(x[3].map(function(d,j){return {id:'d'+j,t:d}}));return {k:'sq',e:x[0],q:x[1],o:shuf(o),a:'a',ans:'<b>'+x[2]+'</b>'}})}
-function bSq(c){return '<div class="center" style="flex:none"><div style="font-size:84px;line-height:1.1">'+c.e+'</div></div><p class="q" style="margin:4px 0 8px">'+c.q+'</p><div class="scroll" style="display:flex;flex-direction:column;gap:8px;justify-content:flex-start">'+c.o.map(function(o){return '<button class="opt"'+(S.wrong.indexOf(o.id)>=0?' disabled':'')+' data-a="opt" data-v="'+o.id+'" style="'+(S.fb&&o.id===c.a?(S.fb.ok?'border:4px solid #22e07a;background:#0a3322;box-shadow:0 6px 0 #10a455,0 0 20px rgba(34,224,122,.6);':'border:4px solid #ff1744;background:#2a1020;box-shadow:0 6px 0 #b71c1c,0 0 20px rgba(255,23,68,.6);')+'opacity:1;transform:translateY(-3px);':'')+'flex:none;min-height:64px;flex-direction:row;justify-content:flex-start;text-align:left;font-size:21px;padding:10px 16px">'+o.t+'</button>'}).join('')+'</div>'+(S.fb?'<div style="text-align:center;font-weight:600;margin-top:8px">'+(S.fb.ok?'✅ ถูกต้อง!':'❌ ยังไม่ถูก คำตอบที่ถูกอยู่ในกรอบสีแดง')+'</div><button class="btn '+(S.fb.ok?'ok':'no')+'" style="margin-top:8px" data-a="next">ต่อไป ›</button>':'')}
+function bSq(c){return '<p class="q sqq">'+c.q+'</p><div class="scroll sqo">'+c.o.map(function(o){return '<button class="opt"'+(S.wrong.indexOf(o.id)>=0?' disabled':'')+' data-a="opt" data-v="'+o.id+'" style="'+(S.fb&&o.id===c.a?(S.fb.ok?'border:4px solid #22e07a;background:#0a3322;box-shadow:0 6px 0 #10a455,0 0 20px rgba(34,224,122,.6);':'border:4px solid #ff1744;background:#2a1020;box-shadow:0 6px 0 #b71c1c,0 0 20px rgba(255,23,68,.6);')+'opacity:1;transform:translateY(-3px);':'')+'">'+o.t+'</button>'}).join('')+'</div>'+(S.fb?'<div style="text-align:center;font-weight:600;margin-top:8px">'+(S.fb.ok?'✅ ถูกต้อง!':'❌ ยังไม่ถูก คำตอบที่ถูกอยู่ในกรอบสีแดง')+'</div><button class="btn '+(S.fb.ok?'ok':'no')+'" style="margin-top:8px" data-a="next">ต่อไป ›</button>':'')}
 function bOr(c){
   var rem=c.bank.filter(function(w){return S.pk.indexOf(w)<0});
   return '<p class="q">เรียงคำให้เป็นประโยค</p><div class="th" style="text-align:center">'+c.s.th+'</div>'+snd(txt(c.s),1)+'<div class="slot">'+S.pk.map(function(w){return '<button class="chip" data-a="un" data-v="'+w+'">'+cp(c,w)+'</button>'}).join('')+'</div><div class="scroll" style="display:flex;flex-wrap:wrap;justify-content:center;align-content:flex-start">'+rem.map(function(w){return '<button class="chip" data-a="or" data-v="'+w+'">'+cp(c,w)+'</button>'}).join('')+'</div><button class="btn" data-a="ock"'+(S.pk.length===c.bank.length?'':' disabled')+'>ตรวจคำตอบ</button>';
@@ -386,7 +389,16 @@ function vRes(){
 function render(){
   $.innerHTML=S.r==='home'?vHome():S.r==='ex'?vEx():S.r==='ed'?vEd():S.r==='bk'?vBk():S.r==='hs'?vHs():vRes();
   if(S.r==='ex'&&(cs().k==='st'||cs().k==='wt'))setupPad();
+  fit();
 }
+/* shrink question + answers until all choices fit on one screen */
+function fit(){
+  var o=document.querySelector('.sqo');if(!o)return;
+  var sc=o.parentNode,f=21;sc.style.setProperty('--fs',f+'px');
+  while(o.scrollHeight>o.clientHeight&&f>15){f-=.5;sc.style.setProperty('--fs',f+'px')}
+}
+window.addEventListener('resize',fit);
+if(document.fonts){document.fonts.ready.then(fit);document.fonts.addEventListener('loadingdone',fit)}
 
 /* tracing pad */
 function setupPad(){
